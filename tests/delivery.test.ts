@@ -48,6 +48,29 @@ test('se envía a los administradores vigentes y solo se reintenta en el disposi
   assert.equal(await db.get(job), null)
 })
 
+test('los avisos siguen la lista de Firestore sin exigir dos o tres direcciones', async () => {
+  for (const list of [[emails[0]], [...emails, 'c@example.org', 'd@example.org']]) {
+    const db = memory()
+    db.put('privado/administradores', { correos: list })
+    for (const email of list) db.put('dispositivosPush/' + email, {
+      email: email.toUpperCase(), subscription: { endpoint: email }, creado: later(-5),
+    })
+    db.put(job, queue('nueva'))
+    const sent: string[] = []
+    await processQueue(db, evening, async (sub: any) => { sent.push(sub.endpoint); return 'ok' })
+    assert.deepEqual(sent, list)
+  }
+})
+
+test('sin correos autorizados en minúsculas se interrumpe el envío', async () => {
+  for (const list of [[], [emails[0].toUpperCase()], null, emails[0]]) {
+    const db = memory()
+    db.put('privado/administradores', { correos: list })
+    db.put(job, queue('nueva'))
+    await assert.rejects(processQueue(db, evening, async () => assert.fail('sin autorización')), /administradores/)
+  }
+})
+
 test('la llegada solo se anuncia una vez a las 18 de Santiago, incluso con ejecuciones simultáneas', async () => {
   const db = memory()
   db.put('avisosSistema/agenda', { reservas: [row] })

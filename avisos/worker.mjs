@@ -81,10 +81,10 @@ async function message(db, { tipo, reserva }, now) {
 
 function authorizedEmails(doc) {
   const list = doc?.data.correos
-  if (!Array.isArray(list) || ![2, 3].includes(list.length) ||
-    !list.every(email => typeof email === 'string' && /^[^@ ]+@[^@ ]+$/.test(email))) return new Set()
-  const emails = new Set(list.map(email => email.toLowerCase()))
-  return emails.size === list.length ? emails : new Set()
+  if (!Array.isArray(list)) return new Set()
+  // Firestore busca el correo de Google en minúsculas dentro de la lista tal como se guardó.
+  return new Set(list.filter(email => typeof email === 'string' &&
+    email === email.toLowerCase() && /^[^@ ]+@[^@ ]+$/.test(email)))
 }
 
 // Cada marca de entrega corresponde a un dispositivo, no a toda la familia.

@@ -5,7 +5,7 @@ El dueño del proyecto hace los pasos 1 a 3 una vez en el computador. Después, 
 ## 1. Preparar Firestore
 
 1. Entra en [Firestore → Reglas](https://console.firebase.google.com/project/midepa-a9aaa/firestore/rules) y guarda una copia de las reglas actuales.
-2. Verifica que en **Datos → privado → administradores** el campo `correos` sea un array con dos o tres direcciones distintas de Google. Las reglas de este proyecto admiten esa cantidad. Las cuentas deben tener su correo verificado.
+2. En **Datos → privado → administradores**, comprueba que `correos` sea un array con las direcciones de Google autorizadas. Guarda cada dirección en minúsculas y sin espacios. Las cuentas deben tener el correo verificado. La misma lista controla el acceso al calendario y los destinatarios de los avisos. Si está vacía, nadie tendrá acceso.
 3. Copia completo [firestore.rules](../firestore.rules) y pulsa **Publicar**. Si agregaste reglas para otras funciones, conserva también esos permisos necesarios al integrar el archivo. No crees a mano las colecciones de avisos.
 
 MiDepa sigue funcionando con las reglas anteriores mientras los avisos no estén configurados. Después de publicar las reglas, todavía faltará el emisor.

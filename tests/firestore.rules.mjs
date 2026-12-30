@@ -80,17 +80,20 @@ test('ni un administrador puede cambiar permisos ni acceder a otros documentos',
   await assertFails(deleteDoc(doc(db, path)))
 })
 
-test('la lista permite dos o tres correos distintos sin diferenciar mayúsculas', async () => {
-  const three = [...members, 'Otra@example.com']
+test('se comprueba el correo de Google en minúsculas sin exigir una cantidad fija de administradores', async () => {
+  const four = [...members, 'otra@example.com', 'cuarta@example.com']
   try {
-    await configure(three)
-    for (const email of three) await assertSucceeds(getDoc(doc(account(email.toUpperCase()), path)))
-    for (const accounts of [
-      [members[0]], [members[0], members[0].toUpperCase()], [...members, members[1].toUpperCase()],
-      [...members, ''], [...members, 123], [...three, 'cuarta@example.com'],
-    ]) {
+    for (const count of [1, 2, 3, 4]) {
+      await configure(four.slice(0, count))
+      const db = account(four[count - 1].toUpperCase())
+      await assertSucceeds(getDoc(doc(db, path)))
+      await assertSucceeds(getDoc(doc(db, config)))
+      await assertFails(getDoc(doc(account('ajena@example.com'), path)))
+    }
+    for (const accounts of [[], members[0], [members[1]], [members[0].toUpperCase()], [123]]) {
       await configure(accounts)
       await assertFails(getDoc(doc(account(members[0]), path)))
+      await assertFails(getDoc(doc(account(members[0]), config)))
     }
   } finally { await configure(members) }
 })
