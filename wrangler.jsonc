@@ -2,6 +2,7 @@
   "name": "midepa-avisos",
   "main": "avisos/worker.mjs",
   "compatibility_date": "2026-01-15",
+  "compatibility_flags": ["fetch_redirect_error"],
   "workers_dev": false,
   "preview_urls": false,
   "triggers": { "crons": ["* * * * *"] },
