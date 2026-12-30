@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { CalendarDays, Check, Minus, Pencil, Phone, Plus, Trash2, UsersRound } from 'lucide-react'
 import {
-  BookingError, overlaps, statuses, validateBooking, type Booking, type SaveChange, type Status,
+  BookingError, overlaps, statuses, validateBooking, type Booking, type SaveChange,
 } from './bookings'
 import { addDays, dateRange, guestText, money, nights, nightText, validDay } from './dates'
 import { Modal, StatusBadge } from './ui'
@@ -113,11 +113,11 @@ export function BookingDialog({ initial, rows, offline, close, finish, save }: P
       void commit(block ? { ...draft, phone: '', guests: 0, total: 0, paid: 0 } : draft)
     }}>
       <fieldset disabled={busy || changed} className="fields">
-        {(!exists || !block) && <div className="choices" role="group" aria-label="Estado de la reserva">
-          {(Object.keys(statuses) as Status[]).filter(s => !exists || s !== 'blocked').map(s =>
-            <button key={s} className={s} type="button" aria-pressed={draft.status === s}
-              onClick={() => update({ status: s, guests: draft.guests || 2 })}>
-              <i className="dot" />{s === 'blocked' ? 'Bloquear' : statuses[s]}
+        {!block && <div className="choices" role="group" aria-label="Estado de la reserva">
+          {(['confirmed', 'pending'] as const).map(status =>
+            <button key={status} className={status} type="button" aria-pressed={draft.status === status}
+              onClick={() => update({ status })}>
+              <i className="dot" />{statuses[status]}
             </button>)}
         </div>}
         <label>{block ? 'Motivo del bloqueo' : 'Nombre del huésped'}
