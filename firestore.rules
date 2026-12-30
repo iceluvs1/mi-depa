@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Este documento solo se gestiona desde la consola de Firebase.
+    function autorizado() {
+      let correos = get(/databases/$(database)/documents/privado/administradores).data.correos;
+      return correos is list && correos.size() == 2
+        && correos[0] is string && correos[1] is string
+        && correos[0].lower() != correos[1].lower()
+        && request.auth.token.email.lower() in [correos[0].lower(), correos[1].lower()];
+    }
+
+    function administrador() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true
+        && autorizado();
+    }
+
+    match /calendarios/depa {
+      allow get: if administrador();
+      allow create, update: if administrador()
+        && request.resource.data.keys().hasOnly(['reservas'])
+        && request.resource.data.reservas is list;
+    }
+  }
+}

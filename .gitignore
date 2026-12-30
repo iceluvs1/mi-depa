@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-pages/
+.env*
+!.env.example
+*.local
+.firebase/
+.test-tools/
+*-debug.log*
+coverage/
+.DS_Store
