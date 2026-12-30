@@ -30,6 +30,8 @@ export default defineConfig(({ mode }) => {
           ],
         },
         workbox: {
+          skipWaiting: true,
+          clientsClaim: true,
           globPatterns: ['**/*.{html,js,css,webp,png,svg,woff2}'],
           navigateFallbackDenylist: [/^\/__\//],
         },
