@@ -71,13 +71,41 @@
 }
 
 /* Acceso */
-.access { min-height: 100dvh; display: grid; place-items: center; padding: 20px; }
-.access .access-card { border-radius: 24px; overflow: hidden; width: min(430px, 100%); padding: 0; }
+html:has(.access), body:has(.access) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.access {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-block: max(20px, env(safe-area-inset-top), env(safe-area-inset-bottom));
+  padding-inline: max(20px, env(safe-area-inset-left), env(safe-area-inset-right));
+  touch-action: pinch-zoom;
+}
+.access .access-card {
+  display: flex;
+  flex-direction: column;
+  width: min(430px, 100%);
+  max-height: 100%;
+  padding: 0;
+  border-radius: 24px;
+  overflow: auto;
+  overscroll-behavior: none;
+}
+/* En pantallas bajas, cede primero la ilustración para mantener visible el botón. */
 .access-art { height: 165px; background: url('/costa.webp') 95% 50% / cover no-repeat; }
-.access-body { padding: 35px 28px; text-align: center; }
+.access-body { flex: none; padding: 35px 28px; text-align: center; }
 .access-body h1 { margin-top: 19px; font-size: 24px; }
 .access-body p { line-height: 1.5; margin-block: 12px; font-size: 15px; }
 .access-body p:not(.error) { color: var(--muted); }
 .access-body .btn { width: 100%; margin-top: 12px; }
 .access-body .text-link { margin-top: 18px; }
+@media (max-height: 480px) {
+  .access-art { display: none; }
+  .access-body { padding-block: 16px; }
+}
 .offline { background: #fff1c6; color: #83540d; font-size: 14px; border-radius: 10px; padding: 11px 15px; display: flex; align-items: center; gap: 8px; }
