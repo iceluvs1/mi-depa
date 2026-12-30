@@ -14,7 +14,7 @@ export function StatusBadge({ status }: { status: Status }) {
 }
 
 export function Modal({ title, close, children, busy = false, small = false }: {
-  title: string; close: () => void; children: ReactNode; busy?: boolean; small?: boolean
+  title: ReactNode; close: () => void; children: ReactNode; busy?: boolean; small?: boolean
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {

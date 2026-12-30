@@ -1,21 +1,10 @@
 import { deleteDoc, doc, getDocFromServer } from 'firebase/firestore'
 import { getFirestore, notificationKey, registerDevice } from './database'
 import type { Profile } from './cloud'
-
-export function pushSupport() {
-  const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-  const installed = matchMedia('(display-mode: standalone)').matches ||
-    (navigator as Navigator & { standalone?: boolean }).standalone
-  if (appleMobile && !installed) return 'install'
-  if (!isSecureContext || !('serviceWorker' in navigator) || !('Notification' in window) ||
-    !('PushManager' in window)) return 'unsupported'
-  if (Notification.permission === 'denied') return 'denied'
-  return 'supported'
-}
+import { pushScope } from './pushInvite'
 
 async function registration() {
-  const scope = new URL(import.meta.env.BASE_URL, location.origin).href
+  const scope = pushScope()
   const worker = await navigator.serviceWorker.getRegistration(scope)
   // Otras PWA en la misma cuenta de GitHub Pages pueden compartir origen.
   if (!worker?.active || worker.scope !== scope) throw new Error('worker')

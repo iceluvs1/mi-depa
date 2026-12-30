@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { BellRing, BellOff } from 'lucide-react'
 import { Modal } from './ui'
 import type { Profile } from './cloud'
-import { disableDevice, enableDevice, inspectDevice, pushSupport } from './push'
+import { disableDevice, enableDevice, inspectDevice } from './push'
+import { pushSupport, rememberPushInvite } from './pushInvite'
 
 const guidance = {
   checking: 'Comprobando este dispositivo…',
@@ -15,24 +16,31 @@ const guidance = {
   on: 'Las notificaciones están activadas en este dispositivo.',
 }
 
-export default function PushDialog({ profile, close }: { profile: Profile; close: () => void }) {
-  const [state, setState] = useState<keyof typeof guidance>('checking')
-  const [key, setKey] = useState('')
+type Props = { profile: Profile; inviteKey?: string; close: () => void; activated: () => void }
+
+export default function PushDialog({ profile, inviteKey, close, activated }: Props) {
+  const [state, setState] = useState<keyof typeof guidance>(inviteKey ? 'off' : 'checking')
+  const [key, setKey] = useState(inviteKey ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const on = state === 'on'
 
   useEffect(() => {
+    if (inviteKey) {
+      rememberPushInvite()
+      return
+    }
     let active = true
     const support = pushSupport()
     if (support !== 'supported') { setState(support); return }
     void inspectDevice(profile).then(result => {
       if (!active) return
+      if (result.key) rememberPushInvite()
       setKey(result.key)
       setState(!result.key ? 'setup' : result.enabled ? 'on' : 'off')
     }).catch(() => { if (active) setState('error') })
     return () => { active = false }
-  }, [profile.uid])
+  }, [profile.uid, inviteKey])
 
   async function toggle() {
     setBusy(true)
@@ -40,12 +48,28 @@ export default function PushDialog({ profile, close }: { profile: Profile; close
     try {
       if (on) await disableDevice()
       else await enableDevice(profile, key)
+      if (inviteKey) { activated(); return }
       setState(on ? 'off' : 'on')
     } catch {
       if (pushSupport() === 'denied') setState('denied')
       else setError('No se pudo completar el cambio. Revisa la conexión y los permisos de notificación.')
     } finally { setBusy(false) }
   }
+
+  if (inviteKey && state === 'off') return <Modal small close={close} busy={busy} title={<>
+    <span className="invite-bell" aria-hidden="true"><BellRing size={29} /></span>
+    ¿Quieres recibir notificaciones?
+  </>}>
+    <div className="push-invite">
+      <p className="prompt">Te avisaremos de nuevas reservas, cancelaciones y bloqueos de fechas. También te recordaremos las llegadas del día siguiente.</p>
+      <p className="hint">Las fechas y la duración de la estadía pueden verse en la pantalla bloqueada.</p>
+      {error && <p role="alert" className="error">{error}</p>}
+      <button className="btn primary" disabled={busy} onClick={toggle}>
+        {busy ? 'Activando…' : 'Activar notificaciones'}
+      </button>
+      <button className="btn" disabled={busy} onClick={close}>Ahora no</button>
+    </div>
+  </Modal>
 
   return <Modal title="Notificaciones" small close={close} busy={busy}>
     <div className="prompt install">

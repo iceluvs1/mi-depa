@@ -26,6 +26,24 @@ dialog.small { width: min(460px, 94vw); }
 .prompt { color: var(--muted); line-height: 1.5; font-size: 15px; overflow-wrap: anywhere; }
 .prompt strong { color: var(--ink); }
 .install p + p { margin-top: 15px; }
+.dialog-heading:has(.invite-bell) { position: relative; justify-content: center; margin-bottom: 12px; }
+.dialog-heading:has(.invite-bell) h2 { text-align: center; max-width: 290px; }
+.dialog-heading:has(.invite-bell) .icon { position: absolute; top: 0; right: 0; }
+.invite-bell {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--primary);
+}
+.push-invite { display: grid; text-align: center; text-wrap: pretty; }
+.push-invite p { max-width: 38ch; margin-inline: auto; }
+.push-invite .hint { margin-top: 12px; }
+.push-invite .btn.primary { margin-top: 22px; }
+.push-invite .btn + .btn { margin-top: 6px; border-color: transparent; box-shadow: none; }
 .fields { padding: 0; display: grid; gap: 17px; border: 0; min-inline-size: 0; }
 .fields label, .field-label { display: block; min-width: 0; font-size: 14px; font-weight: 640; }
 .fields label > span { font-weight: 440; color: var(--muted); font-size: 13px; }

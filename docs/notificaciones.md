@@ -36,8 +36,9 @@ pnpm run avisos:activar
 ## 4. Activar cada iPhone
 
 1. Usa iOS 16.4 o posterior. En Safari abre [MiDepa](https://iceluvs1.github.io/mi-depa/), toca **Compartir → Agregar a inicio** y, si aparece la opción, elige abrirla como app web. Si ya la instalaste, basta con cerrarla y volverla a abrir con internet.
-2. Abre MiDepa **desde el ícono de inicio**, ingresa con Google y toca **Campana → Notificaciones del dispositivo → Activar avisos → Permitir**.
-3. Repite el paso en cada teléfono. Puedes desactivarlas desde la misma pantalla. Al cerrar sesión, MiDepa también intenta desuscribir ese dispositivo.
+2. Abre MiDepa **desde el ícono de inicio** e ingresa con Google. La primera vez que se abra el calendario con conexión y sin un permiso previo, verás «¿Quieres recibir notificaciones?». Toca **Activar notificaciones** y luego **Permitir** en el mensaje del iPhone.
+3. Si eliges **Ahora no** o cierras la ventana, MiDepa recuerda que ya te preguntó en esa instalación. Para activarlas más tarde, toca **Campana → Notificaciones del dispositivo → Activar avisos → Permitir**. Si borras los datos de la app, la invitación puede volver a aparecer.
+4. Repite el proceso en cada teléfono. Puedes desactivar los avisos desde la campana. Al cerrar sesión, MiDepa también intenta desuscribir ese dispositivo.
 
 Para comprobarlo, con los administradores avisados, crea un bloqueo de prueba en fechas libres y revisa el otro iPhone con la app cerrada. Después quita el bloqueo. La cola se revisa cada minuto. La red, el modo Concentración y los ajustes de iOS pueden retrasar los avisos o esconder el texto.
 
