@@ -1,27 +1,107 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Este documento solo se gestiona desde la consola de Firebase.
+    function correoValido(valor) {
+      return valor is string && valor.matches('[^@ ]+@[^@ ]+');
+    }
+
     function autorizado() {
       let correos = get(/databases/$(database)/documents/privado/administradores).data.correos;
-      return correos is list && correos.size() == 2
-        && correos[0] is string && correos[1] is string
+      return correos is list && correos.size() in [2, 3]
+        && correoValido(correos[0]) && correoValido(correos[1])
         && correos[0].lower() != correos[1].lower()
-        && request.auth.token.email.lower() in [correos[0].lower(), correos[1].lower()];
+        && (correos.size() == 2 || (correoValido(correos[2])
+          && !(correos[2].lower() in [correos[0].lower(), correos[1].lower()])))
+        && (request.auth.token.email.lower() in [correos[0].lower(), correos[1].lower()]
+          || (correos.size() == 3 && request.auth.token.email.lower() == correos[2].lower()));
     }
 
     function administrador() {
       return request.auth != null
         && request.auth.token.firebase.sign_in_provider == 'google.com'
-        && request.auth.token.email_verified == true
+        && request.auth.token.get('email_verified', false) == true
+        && correoValido(request.auth.token.get('email', ''))
         && autorizado();
+    }
+
+    function emisor() {
+      return request.auth != null && request.auth.uid == 'midepa-avisos-v1'
+        && request.auth.token.firebase.sign_in_provider == 'custom';
+    }
+
+    function listaReservas() {
+      return request.resource.data.keys().hasOnly(['reservas'])
+        && request.resource.data.reservas is list;
+    }
+
+    function reservaValida(r, tipo) {
+      return r is map && r.keys().hasOnly(['id', 'start', 'end', 'status', 'guests'])
+        && r.id is string && r.id.size() > 0
+        && r.start is string && r.start.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && r.end is string && r.end.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && r.start < r.end && r.guests is int
+        && ((tipo == 'bloqueo' && r.status == 'blocked' && r.guests == 0)
+          || (tipo != 'bloqueo' && r.status in ['confirmed', 'pending'] && r.guests >= 1 && r.guests <= 99));
+    }
+
+    function propio(d) {
+      return d.uid == request.auth.uid && d.email.lower() == request.auth.token.email.lower();
+    }
+
+    function suscripcionValida(s) {
+      return s is map && s.keys().hasOnly(['endpoint', 'keys', 'expirationTime'])
+        && s.endpoint is string && s.endpoint.matches('https://.+')
+        && (s.get('expirationTime', null) == null || s.expirationTime is number)
+        && s.keys is map && s.keys.keys().hasOnly(['p256dh', 'auth'])
+        && s.keys.p256dh is string && s.keys.p256dh.size() > 0
+        && s.keys.auth is string && s.keys.auth.size() > 0;
+    }
+
+    function dispositivoValido(d) {
+      return d.keys().hasOnly(['uid', 'email', 'subscription', 'creado'])
+        && propio(d) && d.creado == request.time && suscripcionValida(d.subscription);
+    }
+
+    // El emisor comprueba si cada destinatario conserva el acceso. Solo se
+    // puede modificar la lista de administradores desde la consola de Firebase.
+    match /privado/administradores {
+      allow get: if emisor();
     }
 
     match /calendarios/depa {
       allow get: if administrador();
-      allow create, update: if administrador()
-        && request.resource.data.keys().hasOnly(['reservas'])
-        && request.resource.data.reservas is list;
+      allow create, update: if administrador() && listaReservas();
+    }
+
+    match /avisosSistema/config {
+      allow get: if emisor() || administrador();
+      allow create, update: if emisor();
+    }
+    match /avisosSistema/recordatorio {
+      allow get, create, update: if emisor();
+    }
+    match /avisosSistema/agenda {
+      allow get: if emisor();
+      allow create, update: if administrador() && listaReservas();
+    }
+
+    match /avisosCola/{id} {
+      allow get, list, update, delete: if emisor();
+      allow create: if request.resource.data.keys().hasOnly(['tipo', 'reserva', 'creado'])
+        && reservaValida(request.resource.data.reserva, request.resource.data.tipo)
+        && ((emisor() && request.resource.data.tipo == 'llegada'
+            && request.resource.data.creado is timestamp)
+          || (administrador() && request.resource.data.tipo in ['nueva', 'confirmada', 'cancelada', 'bloqueo']
+            && request.resource.data.creado == request.time));
+    }
+
+    match /dispositivosPush/{id} {
+      allow get: if emisor() || (administrador()
+        && (!exists(/databases/$(database)/documents/dispositivosPush/$(id)) || propio(resource.data)));
+      allow list: if emisor();
+      allow create: if administrador() && dispositivoValido(request.resource.data);
+      allow update: if administrador() && propio(resource.data) && dispositivoValido(request.resource.data);
+      allow delete: if emisor() || (administrador() && propio(resource.data));
     }
   }
 }

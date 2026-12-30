@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { CircleCheck, WifiOff } from 'lucide-react'
 import { blankBooking, nextFreeDay, type Booking, type SaveChange } from './bookings'
 import { firstDay, today } from './dates'
@@ -8,6 +8,8 @@ import { Calendar } from './Calendar'
 import { BookingDialog } from './BookingDialog'
 import { Reservations, Summary } from './Reports'
 import type { Profile } from './cloud'
+
+const PushDialog = lazy(() => import('./PushDialog'))
 
 type Props = {
   profile?: Profile
@@ -28,7 +30,7 @@ export function App({ profile, offline, logout, rows, save }: Props) {
   const [currentDay, setCurrentDay] = useState(today)
   const [month, setMonth] = useState(() => firstDay(currentDay))
   const [booking, setBooking] = useState<Booking>()
-  const [utility, setUtility] = useState<'clear' | 'install'>()
+  const [utility, setUtility] = useState<'clear' | 'install' | 'push'>()
   const [notice, setNotice] = useState('')
   useEffect(() => {
     const interval = setInterval(() => setCurrentDay(today()), 30000)
@@ -70,7 +72,7 @@ export function App({ profile, offline, logout, rows, save }: Props) {
   const content = { rows, currentDay, select: setBooking }
   return <>
     <Header page={page} navigate={navigate} {...content} profile={profile} logout={logout} install={install}
-      clearSamples={() => setUtility('clear')} />
+      notifications={() => setUtility('push')} clearSamples={() => setUtility('clear')} />
     <main className="container main">
       {offline && <div className="offline"><WifiOff size={18} /> Sin conexión. Espera a que se sincronice el calendario para guardar.</div>}
       <Hero title={title} create={create} />
@@ -82,6 +84,9 @@ export function App({ profile, offline, logout, rows, save }: Props) {
     </main>
     {booking && <BookingDialog initial={booking} rows={rows} offline={offline} close={() => setBooking(undefined)}
       finish={finish} save={save} />}
+    {utility === 'push' && profile && <Suspense fallback={<div className="toast" role="status">Cargando…</div>}>
+      <PushDialog profile={profile} close={() => setUtility(undefined)} />
+    </Suspense>}
     {utility === 'clear' && <Modal title="Quitar ejemplos" small close={() => setUtility(undefined)}>
       <p className="prompt">Se eliminarán las reservas y los bloqueos de ejemplo, incluso si los editaste. Tus propias reservas se mantendrán.</p>
       <div className="dialog-actions">

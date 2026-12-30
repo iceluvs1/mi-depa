@@ -1,0 +1,9 @@
+{
+  "name": "midepa-avisos",
+  "main": "avisos/worker.mjs",
+  "compatibility_date": "2026-01-15",
+  "workers_dev": false,
+  "preview_urls": false,
+  "triggers": { "crons": ["* * * * *"] },
+  "vars": { "PROJECT_ID": "midepa-a9aaa" }
+}

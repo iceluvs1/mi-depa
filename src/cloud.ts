@@ -5,7 +5,7 @@ import {
 } from 'firebase/auth'
 import type { Booking, Change } from './bookings.ts'
 
-export type Profile = { name: string; email: string }
+export type Profile = { uid: string; name: string; email: string }
 export type Session =
   | { state: 'loading' }
   | { state: 'login'; error?: string }
@@ -48,7 +48,7 @@ export function connect(config: FirebaseOptions) {
         return
       }
       display({ state: 'loading' })
-      const profile = { name: user.displayName || 'Administrador', email: user.email || '' }
+      const profile = { uid: user.uid, name: user.displayName || 'Administrador', email: user.email || '' }
       const active = () => current === generation && auth.currentUser?.uid === user.uid
       const fail = (error: string) => { if (active()) display({ state: 'denied', error }) }
       void database().then(({ db, listen }) => {
@@ -66,5 +66,12 @@ export function connect(config: FirebaseOptions) {
     await saveToCalendar(db, change)
   }
 
-  return { observe, login, logout: () => signOut(auth), save }
+  async function logout() {
+    try {
+      const { disableDevice } = await import('./push')
+      await disableDevice()
+    } catch { /* El cierre de sesión debe funcionar también sin conexión. */ }
+    await signOut(auth)
+  }
+  return { observe, login, logout, save }
 }

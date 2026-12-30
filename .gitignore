@@ -8,4 +8,8 @@ dist-pages/
 .test-tools/
 *-debug.log*
 coverage/
+.wrangler/
+.dev.vars*
+*firebase-adminsdk*.json
+*midepa-*.json
 .DS_Store

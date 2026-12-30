@@ -166,6 +166,8 @@ nav button[aria-current]::after {
 }
 .popover button:last-child { padding-bottom: 0; }
 .popover .lucide { width: 18px; }
+.popover .push-settings { color: var(--primary); }
+.push-status { background: var(--canvas); border-radius: 12px; padding: 14px; font-size: 14px; }
 .popover small { display: block; font-weight: 450; font-size: 12px; }
 
 /* Portada */

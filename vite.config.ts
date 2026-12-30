@@ -32,6 +32,7 @@ export default defineConfig(({ mode }) => {
         workbox: {
           skipWaiting: true,
           clientsClaim: true,
+          importScripts: ['push.js'],
           globPatterns: ['**/*.{html,js,css,webp,png,svg,woff2}'],
           navigateFallbackDenylist: [/^\/__\//],
         },

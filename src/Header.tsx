@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  Bell, BookOpen, CalendarDays, ChartColumn, ChevronDown, Download, LogOut, Trash2, UserRound,
+  Bell, BellRing, BookOpen, CalendarDays, ChartColumn, ChevronDown, Download, LogOut, Trash2, UserRound,
 } from 'lucide-react'
 import { sample, type Booking } from './bookings'
 import type { Profile } from './cloud'
-import { dateRange } from './dates'
+import { addDays, dateRange } from './dates'
 import { Brand, Empty } from './ui'
 
 const pages = [
@@ -25,13 +25,15 @@ type HeaderProps = {
   logout?: () => void
   clearSamples: () => void
   install: () => void
+  notifications: () => void
 }
 
-export function Header({ page, navigate, rows, currentDay, select, profile, logout, clearSamples, install }: HeaderProps) {
+export function Header({ page, navigate, rows, currentDay, select, profile, logout, clearSamples, install, notifications }: HeaderProps) {
   const [menu, setMenu] = useState<'account' | 'alerts' | null>(null)
   const popup = useRef<HTMLDivElement>(null)
+  const tomorrow = addDays(currentDay, 1)
   const alerts = rows.filter(b => b.status !== 'blocked' &&
-    (b.start === currentDay || b.end === currentDay || (b.status === 'pending' && b.end > currentDay)))
+    (b.start === currentDay || b.end === currentDay || b.start === tomorrow || (b.status === 'pending' && b.end > currentDay)))
   useEffect(() => {
     if (!menu) return
     const close = (e: Event) => { if (!popup.current?.contains(e.target as Node)) setMenu(null) }
@@ -81,10 +83,14 @@ export function Header({ page, navigate, rows, currentDay, select, profile, logo
         </div>}
         {menu === 'alerts' && <div className="popover alert-menu">
           <strong>Avisos</strong>
-          {alerts.length === 0 && <Empty>No hay llegadas ni salidas hoy, ni reservas pendientes.</Empty>}
+          {profile && <button className="push-settings" onClick={() => { setMenu(null); notifications() }}>
+            <BellRing /> Notificaciones del dispositivo
+          </button>}
+          {alerts.length === 0 && <Empty>No hay avisos por ahora.</Empty>}
           {alerts.map(b => <button key={b.id} onClick={() => { setMenu(null); select(b) }}>
             <i className={'dot ' + b.status} />
-            <span>{b.name}<small>{b.end === currentDay ? 'Sale hoy' : b.start === currentDay ? 'Llega hoy' : 'Por confirmar'}
+            <span>{b.name}<small>{b.end === currentDay ? 'Sale hoy' : b.start === currentDay ? 'Llega hoy'
+              : b.start === tomorrow && b.status === 'confirmed' ? 'Llega mañana' : 'Por confirmar'}
               {' · '}{dateRange(b.start, b.end)}</small></span>
           </button>)}
         </div>}

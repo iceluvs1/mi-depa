@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "preview:pages": "vite preview --mode pages",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
-    "test:rules": "node --test tests/firestore.rules.mjs"
+    "test:rules": "node --test tests/firestore.rules.mjs",
+    "avisos:activar": "node avisos/activar.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^6.0.1",
@@ -20,12 +21,15 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@block65/webcrypto-web-push": "^2.0.0",
     "@firebase/rules-unit-testing": "^6.0.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "jose": "^6.3.1",
     "typescript": "~5.9.3",
     "vite": "^8.4.6",
-    "vite-plugin-pwa": "^2.0.0"
+    "vite-plugin-pwa": "^2.0.0",
+    "wrangler": "^4.177.0"
   }
 }
