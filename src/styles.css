@@ -418,7 +418,7 @@ nav button[aria-current]::after {
   nav button[aria-current]::after { inset: -1px 25% auto; border-radius: 0 0 4px 4px; }
   .main { margin-block: 15px calc(88px + env(safe-area-inset-bottom)); }
   .hero { min-height: 164px; padding: 17px 18px; gap: 17px; }
-  h1 { font-size: 28px; max-width: 58%; }
+  .hero h1 { font-size: 28px; max-width: 58%; }
   .hero::before {
     left: 16%;
     background-size: auto 100%;
