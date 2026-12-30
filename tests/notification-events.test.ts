@@ -17,11 +17,11 @@ test('primera reserva, confirmación y cancelación generan avisos sin datos per
   const [accepted] = bookingAlerts([pending], [confirmed])
   const [canceled] = bookingAlerts([confirmed], [])
   const [arrival] = tomorrowAlerts([confirmed], eve)
-  assert.equal(created.title, 'Nueva reserva confirmada')
+  assert.equal(created.title, '✅ Nueva reserva confirmada')
   assert.equal(requested.title, 'Nueva reserva pendiente')
-  assert.equal(accepted.title, 'Reserva confirmada')
-  assert.equal(canceled.title, 'Reserva cancelada')
-  assert.equal(arrival.title, 'Mañana llegan 2 huéspedes')
+  assert.equal(accepted.title, '✅ Reserva confirmada')
+  assert.equal(canceled.title, '❌ Reserva cancelada')
+  assert.equal(arrival.title, '🔔 Mañana llegan 2 huéspedes')
   assert.equal(canceled.body, 'Se canceló una reserva para el 1 de enero por 1 noche.')
   const four = { ...confirmed, start: '2027-01-03', end: '2027-01-07' }
   assert.equal(bookingAlerts([], [four])[0].body, 'Se realizó una reserva para el 3 de enero por 4 noches.')
@@ -38,7 +38,7 @@ test('primera reserva, confirmación y cancelación generan avisos sin datos per
 test('bloquear o modificar fechas avisa una vez, sin publicar el motivo ni avisar al desbloquear', () => {
   const block = { ...blocked, name: 'Descanso privado', start: '2027-01-03', end: '2027-01-07' }
   const [alert] = bookingAlerts([], [block])
-  assert.equal(alert.title, 'Fechas bloqueadas')
+  assert.equal(alert.title, '🔒 Fechas bloqueadas')
   assert.equal(alert.body, 'Se bloquearon las reservas desde el 3 de enero por 4 noches.')
   assert.deepEqual(bookingAlerts([block], [{ ...block, notes: 'nota nueva' }]), [])
   assert.deepEqual(bookingAlerts([block], [{ ...block, end: '2027-01-04' }])[0].body,
@@ -52,14 +52,14 @@ test('editar o reordenar no cuenta como reservar ni cancelar', () => {
   assert.deepEqual(bookingAlerts([confirmed, blocked], [blocked, edited]), [])
   const replacement = { ...confirmed, id: 'otra' }
   assert.deepEqual(bookingAlerts([confirmed], [replacement]).map(a => a.title),
-    ['Reserva cancelada', 'Nueva reserva confirmada'])
+    ['❌ Reserva cancelada', '✅ Nueva reserva confirmada'])
 })
 
 test('solo se recuerda la entrada confirmada de mañana en Santiago, incluso en año nuevo', () => {
   const other = [pending, blocked, blankBooking('2026-12-31'), blankBooking('2027-01-02')]
   assert.deepEqual(tomorrowAlerts(other, eve), [])
   const one = { ...confirmed, guests: 1 }
-  assert.equal(tomorrowAlerts([...other, one], eve)[0].title, 'Mañana llega 1 huésped')
+  assert.equal(tomorrowAlerts([...other, one], eve)[0].title, '🔔 Mañana llega 1 huésped')
   assert.deepEqual(tomorrowAlerts([one], new Date('2027-01-01T03:30:00Z')), [])
 })
 

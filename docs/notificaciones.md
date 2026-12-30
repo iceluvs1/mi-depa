@@ -43,14 +43,14 @@ Para comprobarlo, con los administradores avisados, crea un bloqueo de prueba en
 
 ## Qué llegará
 
-| Cambio | Ejemplo |
+| Título de la notificación | Ejemplo de mensaje |
 | --- | --- |
-| Reserva | Se realizó una reserva para el 3 de enero por 4 noches. |
-| Pendiente | Se registró una reserva pendiente para el 3 de enero por 4 noches. |
-| Confirmación | Se confirmó una reserva para el 3 de enero por 4 noches. |
-| Cancelación | Se canceló una reserva para el 3 de enero por 4 noches. |
-| Bloqueo nuevo o cambio de fechas | Se bloquearon las reservas desde el 3 de enero por 4 noches. |
-| Víspera de una entrada confirmada | Mañana llegan 2 huéspedes. La reserva empieza el 3 de enero y dura 4 noches. |
+| ✅ Nueva reserva confirmada | Se realizó una reserva para el 3 de enero por 4 noches. |
+| Nueva reserva pendiente | Se registró una reserva pendiente para el 3 de enero por 4 noches. |
+| ✅ Reserva confirmada | Se confirmó una reserva para el 3 de enero por 4 noches. |
+| ❌ Reserva cancelada | Se canceló una reserva para el 3 de enero por 4 noches. |
+| 🔒 Fechas bloqueadas | Se bloquearon las reservas desde el 3 de enero por 4 noches. |
+| 🔔 Mañana llegan 2 huéspedes | La reserva empieza el 3 de enero y dura 4 noches. |
 
 El recordatorio se prepara a las **18:00 de Santiago**, con cambio de hora automático. Si la reserva se crea después, llegará el aviso de alta. No hay recordatorios por bloqueos ni reservas pendientes. Cambiar notas o abonos y desbloquear fechas no genera avisos.
 

@@ -25,11 +25,11 @@ function alertFor({ start, end, guests }, kind, title, action) {
   const count = guests === 1 ? '1 huésped' : `${guests} huéspedes`
   const tag = `${kind}-${start}`
   if (kind === 'bloqueo') {
-    return { title: 'Fechas bloqueadas', body: `Se bloquearon las reservas desde el ${date} por ${stay}.`, tag }
+    return { title: '🔒 Fechas bloqueadas', body: `Se bloquearon las reservas desde el ${date} por ${stay}.`, tag }
   }
   if (kind === 'llegada') {
     const verb = guests === 1 ? 'llega' : 'llegan'
-    return { title: `Mañana ${verb} ${count}`, body: `La reserva empieza el ${date} y dura ${stay}.`, tag }
+    return { title: `🔔 Mañana ${verb} ${count}`, body: `La reserva empieza el ${date} y dura ${stay}.`, tag }
   }
   return { title, body: `${action} para el ${date} por ${stay}.`, tag }
 }
@@ -40,7 +40,7 @@ export function bookingAlerts(before = [], after = []) {
   const alerts = []
   for (const row of before) {
     if (reservation(row) && row.status !== 'blocked' && !current.has(row.id))
-      alerts.push(alertFor(row, 'cancelada', 'Reserva cancelada', 'Se canceló una reserva'))
+      alerts.push(alertFor(row, 'cancelada', '❌ Reserva cancelada', 'Se canceló una reserva'))
   }
   for (const row of after) {
     if (!reservation(row)) continue
@@ -48,11 +48,11 @@ export function bookingAlerts(before = [], after = []) {
     if (row.status === 'blocked') {
       if (old?.start !== row.start || old.end !== row.end) alerts.push(alertFor(row, 'bloqueo'))
     } else if (!old) {
-      const title = row.status === 'pending' ? 'Nueva reserva pendiente' : 'Nueva reserva confirmada'
+      const title = row.status === 'pending' ? 'Nueva reserva pendiente' : '✅ Nueva reserva confirmada'
       alerts.push(alertFor(row, 'nueva', title, row.status === 'pending'
         ? 'Se registró una reserva pendiente' : 'Se realizó una reserva'))
     } else if (old.status === 'pending' && row.status === 'confirmed') {
-      alerts.push(alertFor(row, 'confirmada', 'Reserva confirmada', 'Se confirmó una reserva'))
+      alerts.push(alertFor(row, 'confirmada', '✅ Reserva confirmada', 'Se confirmó una reserva'))
     }
   }
   return alerts

@@ -57,7 +57,7 @@ test('la llegada solo se anuncia una vez a las 18 de Santiago, incluso con ejecu
   assert.equal(messages.length, 0)
   await Promise.all([0, 1].map(() => processQueue(db, evening, send)))
   await processQueue(db, later(1), send)
-  assert.deepEqual(messages, emails.map(() => 'Mañana llegan 4 huéspedes'))
+  assert.deepEqual(messages, emails.map(() => '🔔 Mañana llegan 4 huéspedes'))
 })
 
 test('un recordatorio pendiente de reintento se descarta si se cancela la reserva', async () => {
@@ -97,7 +97,7 @@ test('solo se envían mensajes Web Push cifrados a proveedores permitidos y sin 
     requests.push(new Request(url, init))
     return new Response(null, { status: statuses.shift() })
   })
-  const send = () => deliver(subscription, { title: 'Fechas bloqueadas' }, keys, 300)
+  const send = () => deliver(subscription, { title: '🔒 Fechas bloqueadas' }, keys, 300)
   assert.equal(await send(), 'ok')
   assert.equal(await send(), 'expired')
   assert.equal(await send(), 'retry')
