@@ -74,7 +74,7 @@ export default function PushDialog({ profile, inviteKey, close, activated }: Pro
   return <Modal title="Notificaciones" small close={close} busy={busy}>
     <div className="prompt install">
       <p><strong>Reservas y bloqueos</strong><br />Te avisaremos cuando se registre, confirme o cancele una reserva y cuando se bloqueen fechas.</p>
-      <p><strong>Llegadas de mañana</strong><br />A las 18:00, hora de Santiago, recibirás un aviso si hay una llegada confirmada para el día siguiente.</p>
+      <p><strong>Llegadas de mañana</strong><br />A las 18:00, recibirás un aviso si hay una llegada confirmada para el día siguiente.</p>
       <p role="status" className="push-status">{guidance[state]}</p>
     </div>
     {error && <p role="alert" className="error">{error}</p>}
